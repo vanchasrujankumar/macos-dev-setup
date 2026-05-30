@@ -1,6 +1,46 @@
 # macOS Development Environment Setup
 
+<p align="center">
+  <a href="https://github.com/vanchasrujankumar/macos-dev-setup/actions/workflows/ci.yml">
+    <img src="https://img.shields.io/github/actions/workflow/status/vanchasrujankumar/macos-dev-setup/ci.yml?branch=main&label=CI&logo=github&style=flat-square">
+  </a>
+  <a href="https://github.com/vanchasrujankumar/macos-dev-setup/blob/main/LICENSE">
+    <img src="https://img.shields.io/badge/license-MIT-blue.svg?style=flat-square">
+  </a>
+  <a href="https://github.com/vanchasrujankumar/macos-dev-setup/releases">
+    <img src="https://img.shields.io/github/v/release/vanchasrujankumar/macos-dev-setup?style=flat-square&label=version">
+  </a>
+  <a href="https://github.com/vanchasrujankumar/macos-dev-setup">
+    <img src="https://img.shields.io/github/last-commit/vanchasrujankumar/macos-dev-setup?style=flat-square&label=updated">
+  </a>
+  <a href="https://github.com/vanchasrujankumar/macos-dev-setup">
+    <img src="https://img.shields.io/badge/macOS-14+-orange.svg?style=flat-square&logo=apple">
+  </a>
+  <a href="https://github.com/vanchasrujankumar/macos-dev-setup">
+    <img src="https://img.shields.io/github/repo-size/vanchasrujankumar/macos-dev-setup?style=flat-square&label=size">
+  </a>
+  <a href="https://github.com/vanchasrujankumar/macos-dev-setup">
+    <img src="https://img.shields.io/github/stars/vanchasrujankumar/macos-dev-setup?style=flat-square&label=stars">
+  </a>
+  <a href="https://github.com/vanchasrujankumar/macos-dev-setup/issues">
+    <img src="https://img.shields.io/github/issues/vanchasrujankumar/macos-dev-setup?style=flat-square&label=issues">
+  </a>
+  <a href="https://github.com/vanchasrujankumar/macos-dev-setup/pulls">
+    <img src="https://img.shields.io/badge/PRs-welcome-brightgreen.svg?style=flat-square">
+  </a>
+</p>
+
 A comprehensive automation script to quickly set up a complete macOS development environment with all essential tools and configurations.
+
+<p align="center">
+  <b>Status</b>: <a href="https://github.com/vanchasrujankumar/macos-dev-setup/actions/workflows/ci.yml">
+    <img src="https://img.shields.io/github/actions/workflow/status/vanchasrujankumar/macos-dev-setup/ci.yml?branch=main&label=CI&logo=github&style=flat-square">
+  </a>
+  •
+  <b>License</b>: MIT
+  •
+  <b>PRs</b>: Welcome
+</p>
 
 ## What This Setup Includes
 
