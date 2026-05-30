@@ -1,0 +1,74 @@
+name: CI - Shell Scripts
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  lint-and-check:
+    name: Lint shell scripts and run syntax checks
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update -y
+          sudo apt-get install -y shellcheck
+
+      - name: Find shell scripts
+        id: find_scripts
+        run: |
+          # find files that look like shell scripts (by shebang or .sh extension)
+          scripts=$(git ls-files | xargs file --mime-type 2>/dev/null | grep -E 'text/x-shellscript|application/x-shellscript|text/x-shell' | cut -d: -f1 || true)
+          sh_files=$(git ls-files '*.sh' || true)
+          all="$scripts $sh_files"
+          # dedupe and print
+          echo "$all" | tr ' ' '\n' | awk 'NF' | sort -u > scripts.list || true
+          echo "scripts<<EOF" >> $GITHUB_OUTPUT
+          cat scripts.list | sed 's/^/    /'
+          echo "EOF" >> $GITHUB_OUTPUT
+
+      - name: Show detected scripts
+        run: |
+          echo "Detected scripts:" && cat scripts.list || echo "No scripts found"
+
+      - name: ShellCheck lint
+        if: always()
+        run: |
+          set -e
+          if [ ! -f scripts.list ] || [ ! -s scripts.list ]; then
+            echo "No shell scripts to lint"
+            exit 0
+          fi
+          FAILED=0
+          while read -r s; do
+            echo "-> Linting $s"
+            shellcheck -x -e SC1090,SC1091 "$s" || FAILED=1
+          done < scripts.list
+          if [ "$FAILED" -ne 0 ]; then
+            echo "ShellCheck found issues"
+            exit 1
+          fi
+
+      - name: Bash syntax check (dry-run)
+        run: |
+          set -e
+          if [ ! -f scripts.list ] || [ ! -s scripts.list ]; then
+            echo "No shell scripts to check"
+            exit 0
+          fi
+          while read -r s; do
+            echo "-> Syntax checking $s"
+            # Use bash -n for a syntax check where appropriate
+            if head -n1 "$s" | grep -q "bash\|sh\|zsh"; then
+              bash -n "$s"
+            else
+              # still try a bash parse
+              bash -n "$s" || true
+            fi
+          done < scripts.list
