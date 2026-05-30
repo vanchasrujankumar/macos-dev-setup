@@ -104,10 +104,18 @@ print_status "Git version: $(git --version)"
 
 # Git configuration tips
 print_status "Git Configuration Tips:"
-print_status "  - Configure your name: git config --global user.name \"Your Name\""
-print_status "  - Configure your email: git config --global user.email \"your.email@example.com\""
-print_status "  - Set default branch: git config --global init.defaultBranch main"
-print_status "  - Enable color: git config --global color.ui true"
+
+# Apply .gitconfig from config dir if available
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+GITCONFIG_SRC="$SCRIPT_DIR/../config/.gitconfig"
+if [ -f "$GITCONFIG_SRC" ]; then
+    print_status "Applying Git configuration from config/.gitconfig…"
+    cp "$GITCONFIG_SRC" "$HOME/.gitconfig"
+    print_success "Git configuration applied (aliases, colors, defaults)"
+else
+    print_status "  - Configure your name: git config --global user.name \"Your Name\""
+    print_status "  - Configure your email: git config --global user.email \"your.email@example.com\""
+fi
 
 ################################################################################
 # VS Code Installation (Optional)
@@ -158,13 +166,19 @@ dev_tools=(
     "jq"              # JSON query processor
     "tldr"            # Simplified man pages
     "bat"             # Cat clone with syntax highlighting
-    "exa"             # Modern ls alternative
+    "eza"             # Modern ls replacement (maintained fork of exa)
     "ripgrep"         # Fast grep alternative
     "fzf"             # Fuzzy finder
     "gh"              # GitHub CLI
     "curl"            # Already installed but good to confirm
     "httpie"          # HTTP client
     "awscli"          # AWS Command Line Interface
+    "nvm"             # Node.js version manager
+    "pnpm"            # Fast Node.js package manager
+    "colima"          # Lightweight Docker runtime (replaces Docker Desktop)
+    "commitizen"      # Conventional commit messages
+    "cmatrix"         # Terminal screensaver (Matrix effect)
+    "starship"        # Cross-shell prompt
 )
 
 print_status "Installing development tools..."
@@ -224,6 +238,26 @@ if ! grep -q "alias ll=" "$HOME/.zshrc"; then
     echo "alias reload='source ~/.zshrc'" >> "$HOME/.zshrc"
     echo "alias ports='lsof -i -n -P | grep TCP'" >> "$HOME/.zshrc"
     print_success "Useful aliases added to .zshrc"
+fi
+
+# eza aliases (modern ls replacement)
+if command -v eza &>/dev/null && ! grep -q "alias ls=" "$HOME/.zshrc"; then
+    echo "" >> "$HOME/.zshrc"
+    echo "# eza aliases (modern ls)" >> "$HOME/.zshrc"
+    echo "alias ls='eza'" >> "$HOME/.zshrc"
+    echo "alias ll='eza -l'" >> "$HOME/.zshrc"
+    echo "alias la='eza -a'" >> "$HOME/.zshrc"
+    echo "alias lla='eza -la'" >> "$HOME/.zshrc"
+    echo "alias tree='eza --tree'" >> "$HOME/.zshrc"
+    print_success "eza aliases added to .zshrc"
+fi
+
+# Starship prompt
+if command -v starship &>/dev/null && ! grep -q "starship" "$HOME/.zshrc"; then
+    echo "" >> "$HOME/.zshrc"
+    echo "# Starship prompt" >> "$HOME/.zshrc"
+    echo 'eval "$(starship init zsh)"' >> "$HOME/.zshrc"
+    print_success "Starship prompt initialized in .zshrc"
 fi
 
 ################################################################################

@@ -187,6 +187,7 @@ macos-dev-setup/
 │   └── 08-optional-stacks.sh         # asdf, databases, k8s, tmux
 ├── config/
 │   ├── .zshrc_template                # Zsh configuration template
+│   ├── .gitconfig                      # Git aliases and color config
 │   └── powerlevel10k.zsh              # Powerlevel10k config template
 └── .gitignore                         # Git ignore rules
 ```
