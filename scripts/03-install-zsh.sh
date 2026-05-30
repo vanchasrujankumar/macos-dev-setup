@@ -169,7 +169,7 @@ print_status "Setting Zsh as default shell..."
 # Check if zsh is in /etc/shells
 if ! grep -q "$(which zsh)" /etc/shells; then
     print_status "Adding Zsh to /etc/shells..."
-    echo "$(which zsh)" | sudo tee -a /etc/shells > /dev/null
+    which zsh | sudo tee -a /etc/shells > /dev/null
 fi
 
 # Set Zsh as default shell for current user

@@ -92,7 +92,7 @@ else
         export PATH="$HOME/.local/bin:$PATH"
         
         # Add to shell configuration files
-        if ! grep -q "~/.local/bin" "$HOME/.zshrc"; then
+        if ! grep -q "\$HOME/.local/bin" "$HOME/.zshrc"; then
             echo 'export PATH="$HOME/.local/bin:$PATH"' >> "$HOME/.zshrc"
         fi
     else
