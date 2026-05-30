@@ -1,0 +1,257 @@
+# ============================================================================
+# macOS System Files
+# ============================================================================
+
+# macOS system
+.DS_Store
+.AppleDouble
+.LSOverride
+*.swp
+*.swo
+*~
+.vscode/
+.idea/
+
+# Thumbnail cache files
+._*
+
+# Files that might appear on external disk
+.Spotlight-V100
+.Trashes
+
+# ============================================================================
+# Editor and IDE
+# ============================================================================
+
+# VS Code
+.vscode/
+*.code-workspace
+
+# JetBrains IDEs
+.idea/
+*.iml
+*.iws
+*.ipr
+out/
+
+# Sublime Text
+*.sublime-project
+*.sublime-workspace
+
+# Atom
+.atom/
+
+# Vim
+*.swp
+*.swo
+*~
+.vim/
+
+# Emacs
+*~
+\#*\#
+.\#*
+
+# ============================================================================
+# Python
+# ============================================================================
+
+# Virtual environments
+venv/
+env/
+ENV/
+.venv
+.env
+.env.local
+.env.*.local
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Distribution / packaging
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# pytest
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# mypy
+.mypy_cache/
+.dmypy.json
+dmypy.json
+
+# UV
+uv.lock
+
+# ============================================================================
+# Node.js and JavaScript
+# ============================================================================
+
+# Dependencies
+node_modules/
+npm-debug.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+package-lock.json
+yarn.lock
+
+# Production
+dist/
+build/
+
+# Misc
+.DS_Store
+.env.local
+.env.*.local
+.cache/
+
+# ============================================================================
+# Java
+# ============================================================================
+
+# Compiled class files
+*.class
+
+# Log files
+*.log
+
+# BlueJ files
+*.ctxt
+
+# Mobile Tools for Java (J2ME)
+.mtj.tmp/
+
+# Package Files
+*.jar
+*.war
+*.nar
+*.ear
+*.zip
+*.tar.gz
+*.rar
+
+# Virtual machine crash logs
+hs_err_pid*
+
+# IDE
+.gradle/
+.idea/
+*.iml
+target/
+
+# ============================================================================
+# Go
+# ============================================================================
+
+# Binaries for programs and plugins
+*.exe
+*.exe~
+*.dll
+*.so
+*.so.*
+*.dylib
+
+# Test binary, built with `go test -c`
+*.test
+
+# Output of the go coverage tool
+*.out
+
+# Go workspace file
+go.work
+
+# ============================================================================
+# Docker
+# ============================================================================
+
+# Docker compose local files
+docker-compose.override.yml
+
+# Docker build artifacts
+.dockerignore
+
+# ============================================================================
+# Git
+# ============================================================================
+
+# Local git configuration
+.git/
+
+# ============================================================================
+# General
+# ============================================================================
+
+# Logs
+logs
+*.log
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+*.bak
+*.swp
+
+# OS-specific
+Thumbs.db
+
+# Dependencies
+node_modules/
+vendor/
+
+# Build outputs
+dist/
+build/
+out/
+
+# Secrets and sensitive data
+.env
+.env.local
+.env.*.local
+secrets.json
+config/secrets*
+
+# IDE settings (keep repository-wide settings in Git)
+.vscode/settings.json
+.idea/misc.xml
+.idea/dictionaries
+
+# ============================================================================
+# Project-specific (uncomment as needed)
+# ============================================================================
+
+# Database files
+*.db
+*.sqlite
+*.sqlite3
+
+# Cache
+.cache/
+cache/
+
+# Compiled documentation
+docs/_build/
+
+# Local development database backups
+*.sql.bak
+

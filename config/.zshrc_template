@@ -1,0 +1,175 @@
+# Sample Zsh Configuration Template
+# This is a template that shows useful configurations for ~/.zshrc
+# Add these to your ~/.zshrc file after Oh My Zsh installation
+
+# ============================================================================
+# Oh My Zsh Configuration
+# ============================================================================
+
+# Path to your oh-my-zsh installation
+export ZSH="$HOME/.oh-my-zsh"
+
+# Set theme to Powerlevel10k for a beautiful prompt
+ZSH_THEME="powerlevel10k/powerlevel10k"
+
+# Plugins to enable (space-separated)
+plugins=(
+  git
+  docker
+  python
+  node
+  colored-man-pages
+  zsh-autosuggestions
+  zsh-syntax-highlighting
+)
+
+# Source Oh My Zsh
+source $ZSH/oh-my-zsh.sh
+
+# ============================================================================
+# Programming Language Configuration
+# ============================================================================
+
+# Python - UV and Virtual Environments
+export PATH="$HOME/.local/bin:$PATH"
+
+# Go Configuration
+export GOPATH=$HOME/go
+export GOROOT=$(brew --prefix go)/libexec
+export PATH=$PATH:$GOPATH/bin:$GOROOT/bin
+
+# Java Configuration (via SDKMAN)
+export SDKMAN_DIR="$HOME/.sdkman"
+[[ -s "$HOME/.sdkman/bin/sdkman-init.sh" ]] && source "$HOME/.sdkman/bin/sdkman-init.sh"
+
+# ============================================================================
+# Docker Aliases
+# ============================================================================
+
+alias docker-clean='docker system prune -a --volumes -f'
+alias docker-ps='docker ps -a --format "table {{.ID}}\t{{.Image}}\t{{.Status}}\t{{.Names}}"'
+alias docker-logs='docker logs -f'
+alias docker-stats='docker stats --no-stream'
+alias dcup='docker-compose up -d'
+alias dcdown='docker-compose down'
+alias dclogs='docker-compose logs -f'
+
+# ============================================================================
+# Python Virtual Environment Aliases
+# ============================================================================
+
+alias mkvenv='python3 -m venv'
+alias uv-venv='uv venv'
+alias deactivate-venv='deactivate 2>/dev/null || true'
+
+# ============================================================================
+# General Aliases
+# ============================================================================
+
+alias ll='ls -lah'
+alias la='ls -la'
+alias l='ls -lh'
+alias cls='clear'
+alias top='top -o %MEM'
+alias reload='source ~/.zshrc'
+alias ports='lsof -i -n -P | grep TCP'
+
+# ============================================================================
+# Development Directory
+# ============================================================================
+
+# Quick navigation to development folder
+export DEV_DIR="$HOME/Developer"
+alias dev='cd $DEV_DIR'
+mkdir -p "$DEV_DIR"
+
+# ============================================================================
+# Git Configuration Aliases
+# ============================================================================
+
+alias gs='git status'
+alias ga='git add'
+alias gc='git commit'
+alias gp='git push'
+alias gl='git pull'
+alias gb='git branch'
+alias gco='git checkout'
+alias glog='git log --oneline --graph --all'
+
+# ============================================================================
+# Helpful Functions
+# ============================================================================
+
+# Quick project creation
+create_project() {
+    if [ -z "$1" ]; then
+        echo "Usage: create_project <project_name>"
+        return 1
+    fi
+    mkdir -p "$DEV_DIR/$1"
+    cd "$DEV_DIR/$1"
+    echo "Project '$1' created at $DEV_DIR/$1"
+}
+
+# Create Python project with virtual environment
+create_py_project() {
+    if [ -z "$1" ]; then
+        echo "Usage: create_py_project <project_name>"
+        return 1
+    fi
+    mkdir -p "$DEV_DIR/$1"
+    cd "$DEV_DIR/$1"
+    uv venv venv
+    source venv/bin/activate
+    echo "Python project '$1' created with virtual environment"
+}
+
+# Create Node project
+create_node_project() {
+    if [ -z "$1" ]; then
+        echo "Usage: create_node_project <project_name>"
+        return 1
+    fi
+    mkdir -p "$DEV_DIR/$1"
+    cd "$DEV_DIR/$1"
+    npm init -y
+    echo "Node.js project '$1' created"
+}
+
+# ============================================================================
+# Powerlevel10k Instant Prompt (if using Powerlevel10k)
+# ============================================================================
+
+# Enable Powerlevel10k instant prompt
+if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]; then
+  source "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh"
+fi
+
+# Powerlevel10k configuration
+[[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
+
+# ============================================================================
+# Additional Settings
+# ============================================================================
+
+# History settings
+HISTFILE=~/.zsh_history
+HISTSIZE=10000
+SAVEHIST=10000
+setopt APPEND_HISTORY
+setopt SHARE_HISTORY
+setopt INC_APPEND_HISTORY
+
+# Case-insensitive completion
+zstyle ':completion:*' matcher-list 'm:{a-zA-Z}={A-Za-z}'
+
+# Colored output
+export CLICOLOR=1
+export LSCOLORS=GxFxCxDxBxegedabagaced
+
+# Use nano or vim as default editor
+export EDITOR=nano
+# export EDITOR=vim
+
+# Add any custom scripts to PATH
+export PATH="$HOME/.local/bin:$PATH"
