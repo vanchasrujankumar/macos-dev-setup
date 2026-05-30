@@ -85,15 +85,16 @@ RUN apt-get update -y && apt-get install -y --no-install-recommends \
 
 # Install asdf from git (official method)
 ENV ASDF_DIR=/root/.asdf
-RUN git clone https://github.com/asdf-vm/asdf.git "$ASDF_DIR" --depth 1
-ENV PATH="$ASDF_DIR/bin:$ASDF_DIR/shims:$PATH"
-RUN echo 'export PATH="$ASDF_DIR/bin:$ASDF_DIR/shims:$PATH"' >> ~/.bashrc
-RUN asdf plugin add nodejs https://github.com/asdf-vm/asdf-nodejs.git && \
-    asdf install nodejs 22.14.0 && \
-    asdf global nodejs 22.14.0 && \
-    echo "node installed: $(node --version)"
-RUN asdf plugin add golang https://github.com/asdf-community/asdf-golang.git 2>&1 | head -3
-RUN echo "asdf OK: $(asdf version)"
+RUN git clone https://github.com/asdf-vm/asdf.git /root/.asdf --depth 1
+ENV PATH="/root/.asdf/bin:/root/.asdf/shims:${PATH}"
+RUN echo 'export PATH="/root/.asdf/bin:/root/.asdf/shims:$PATH"' >> ~/.bashrc && \
+    /root/.asdf/bin/asdf version
+RUN /root/.asdf/bin/asdf plugin add nodejs https://github.com/asdf-vm/asdf-nodejs.git && \
+    /root/.asdf/bin/asdf install nodejs 22.14.0 && \
+    /root/.asdf/bin/asdf global nodejs 22.14.0 && \
+    echo "node installed: $(/root/.asdf/shims/node --version 2>/dev/null || /root/.asdf/bin/asdf which node 2>/dev/null || node --version 2>/dev/null)"
+RUN /root/.asdf/bin/asdf plugin add golang https://github.com/asdf-community/asdf-golang.git 2>&1 | head -3
+RUN echo "asdf OK: $(/root/.asdf/bin/asdf version)"
 
 # Install kubectl
 RUN curl -fsSL "https://dl.k8s.io/release/stable.txt" > /tmp/k8s-version && \
@@ -160,7 +161,7 @@ RUN echo "========================================" && \
     echo "========================================" && \
     echo "" && \
     echo "--- Language Runtimes ---" && \
-    bash -c 'export PATH="$ASDF_DIR/bin:$ASDF_DIR/shims:/usr/local/bin:$PATH"; source "$HOME/.sdkman/bin/sdkman-init.sh"; export PATH="$HOME/.local/bin:$PATH"; \
+    bash -c 'export PATH="/root/.asdf/bin:/root/.asdf/shims:/usr/local/bin:$PATH"; source "$HOME/.sdkman/bin/sdkman-init.sh"; export PATH="$HOME/.local/bin:$PATH"; \
         echo "  ✓ asdf: $(asdf --version 2>/dev/null | head -1)"; \
         echo "  ✓ node: $(node --version 2>/dev/null)"; \
         echo "  ✓ npm: $(npm --version 2>/dev/null)"; \
