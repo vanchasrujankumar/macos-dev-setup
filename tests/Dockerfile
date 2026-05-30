@@ -93,7 +93,7 @@ RUN curl -fsSL "https://github.com/asdf-vm/asdf/releases/download/v0.19.0/asdf-v
 ENV PATH="${HOME}/.asdf/shims:${PATH}"
 RUN /usr/local/bin/asdf plugin add nodejs https://github.com/asdf-vm/asdf-nodejs.git && \
     /usr/local/bin/asdf install nodejs 22.14.0 && \
-    /usr/local/bin/asdf global nodejs 22.14.0 && \
+    /usr/local/bin/asdf set -u nodejs 22.14.0 && \
     echo "node installed: $(/usr/local/bin/asdf which node 2>/dev/null; node --version 2>/dev/null)"
 RUN /usr/local/bin/asdf plugin add golang https://github.com/asdf-community/asdf-golang.git 2>&1 | head -3
 
@@ -163,9 +163,9 @@ RUN echo "========================================" && \
     echo "" && \
     echo "--- Language Runtimes ---" && \
     bash -c 'export PATH="$HOME/.asdf/shims:/usr/local/bin:$PATH"; source "$HOME/.sdkman/bin/sdkman-init.sh"; export PATH="$HOME/.local/bin:$PATH"; \
-        echo "  ✓ asdf: $(/usr/local/bin/asdf --version 2>/dev/null | head -1)"; \
-        echo "  ✓ node: $(node --version 2>/dev/null)"; \
-        echo "  ✓ npm: $(npm --version 2>/dev/null)"; \
+        echo "  ✓ asdf: v$(/usr/local/bin/asdf version 2>/dev/null | head -1 | cut -d: -f1)"; \
+        echo "  ✓ node: $(/usr/local/bin/asdf which node 2>/dev/null && node --version 2>/dev/null || echo 'not installed')"; \
+        echo "  ✓ npm: $(/usr/local/bin/asdf which npm 2>/dev/null && npm --version 2>/dev/null || echo 'not installed')"; \
         echo "  ✓ python3: $(python3 --version 2>/dev/null)"; \
         echo "  ✓ pip3: $(pip3 --version 2>/dev/null | cut -d" " -f2)"; \
         echo "  ✓ uv: $(uv --version 2>/dev/null)"; \
