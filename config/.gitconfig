@@ -1,0 +1,41 @@
+# Git Configuration
+# Place this file at ~/.gitconfig or use: git config --global include.path ~/.gitconfig
+#
+# Usage: cp config/.gitconfig ~/.gitconfig
+#        or let scripts/06-install-dev-tools.sh apply it for you
+
+[alias]
+  # Show verbose output about tags, branches or remotes
+  tags = tag -l
+  branches = branch -a
+  remotes = remote -v
+  # Pretty log output
+  hist = log --graph --pretty=format:'%Cred%h%Creset %s%C(yellow)%d%Creset %Cgreen(%cr)%Creset [%an]' --abbrev-commit --date=relative
+
+[color]
+  # Use colors in Git commands that are capable of colored output when
+  # outputting to the terminal. (This is the default setting in Git ≥ 1.8.4.)
+  ui = auto
+
+[color "branch"]
+  current = yellow reverse
+  local = yellow
+  remote = green
+
+[color "diff"]
+  meta = yellow bold
+  frag = magenta bold
+  old = red bold
+  new = green bold
+
+[color "status"]
+  added = yellow
+  changed = green
+  untracked = cyan
+
+[init]
+  defaultBranch = main
+
+[core]
+  editor = nano
+  excludesfile = ~/.gitignore_global
