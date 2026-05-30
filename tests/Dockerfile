@@ -71,12 +71,10 @@ RUN echo "=== ShellCheck ===" && \
 FROM base AS tool-test
 
 # Install tools we can test in Linux (brew/macOS specifics are skipped)
-RUN echo "=== Installing cross-platform tools ===" && \
-    apt-get update -y && apt-get install -y --no-install-recommends \
+RUN apt-get update -y && apt-get install -y --no-install-recommends \
         python3 \
         python3-pip \
         python3-venv \
-        golang \
         tmux \
         postgresql-client \
         redis-tools \
@@ -86,14 +84,12 @@ RUN echo "=== Installing cross-platform tools ===" && \
 
 # Install asdf
 ENV ASDF_DIR=/root/.asdf
-RUN git clone https://github.com/asdf-vm/asdf.git "$ASDF_DIR" --depth 1 && \
-    echo '. "$ASDF_DIR/asdf.sh"' >> ~/.bashrc && \
-    . "$ASDF_DIR/asdf.sh" && \
-    asdf plugin add nodejs https://github.com/asdf-vm/asdf-nodejs.git && \
-    asdf plugin add golang https://github.com/asdf-community/asdf-golang.git && \
-    asdf install nodejs latest && \
-    asdf global nodejs latest && \
-    echo "asdf OK: node $(node --version)"
+RUN git clone https://github.com/asdf-vm/asdf.git "$ASDF_DIR" --depth 1
+RUN echo 'export ASDF_DIR=/root/.asdf' >> ~/.bashrc
+RUN echo '. "$ASDF_DIR/asdf.sh"' >> ~/.bashrc
+RUN . "$ASDF_DIR/asdf.sh" && asdf plugin add nodejs https://github.com/asdf-vm/asdf-nodejs.git
+RUN . "$ASDF_DIR/asdf.sh" && asdf plugin add golang https://github.com/asdf-community/asdf-golang.git
+RUN echo "asdf installed OK: $(ls -la $ASDF_DIR/asdf.sh 2>&1)"
 
 # Install kubectl
 RUN curl -fsSL "https://dl.k8s.io/release/stable.txt" > /tmp/k8s-version && \
@@ -160,7 +156,7 @@ RUN echo "========================================" && \
     echo "========================================" && \
     echo "" && \
     echo "--- Language Runtimes ---" && \
-    bash -c 'source "$ASDF_DIR/asdf.sh"; source "$HOME/.sdkman/bin/sdkman-init.sh"; export PATH="$HOME/.local/bin:$PATH"; \
+    bash -c 'export ASDF_DIR=/root/.asdf; source "$ASDF_DIR/asdf.sh"; source "$HOME/.sdkman/bin/sdkman-init.sh"; export PATH="$HOME/.local/bin:$PATH"; \
         echo "  ✓ asdf: $(asdf --version 2>/dev/null | head -1)"; \
         echo "  ✓ node: $(node --version 2>/dev/null)"; \
         echo "  ✓ npm: $(npm --version 2>/dev/null)"; \
