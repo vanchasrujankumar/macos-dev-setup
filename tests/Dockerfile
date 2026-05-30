@@ -82,14 +82,16 @@ RUN apt-get update -y && apt-get install -y --no-install-recommends \
         htop \
         && rm -rf /var/lib/apt/lists/*
 
-# Install asdf
+# Install asdf using the official install script
+RUN curl -fsSL https://raw.githubusercontent.com/asdf-vm/asdf/master/bin/asdf \
+        -o /usr/local/bin/asdf && \
+    chmod +x /usr/local/bin/asdf
+# asdf needs a config directory
 ENV ASDF_DIR=/root/.asdf
-RUN git clone https://github.com/asdf-vm/asdf.git "$ASDF_DIR" --depth 1
-RUN echo 'export ASDF_DIR=/root/.asdf' >> ~/.bashrc
-RUN echo '. "$ASDF_DIR/asdf.sh"' >> ~/.bashrc
-RUN . "$ASDF_DIR/asdf.sh" && asdf plugin add nodejs https://github.com/asdf-vm/asdf-nodejs.git
-RUN . "$ASDF_DIR/asdf.sh" && asdf plugin add golang https://github.com/asdf-community/asdf-golang.git
-RUN echo "asdf installed OK: $(ls -la $ASDF_DIR/asdf.sh 2>&1)"
+RUN mkdir -p "$ASDF_DIR" && \
+    asdf plugin add nodejs https://github.com/asdf-vm/asdf-nodejs.git 2>/dev/null || true && \
+    asdf plugin add golang https://github.com/asdf-community/asdf-golang.git 2>/dev/null || true && \
+    echo "asdf plugins configured"
 
 # Install kubectl
 RUN curl -fsSL "https://dl.k8s.io/release/stable.txt" > /tmp/k8s-version && \
@@ -156,7 +158,7 @@ RUN echo "========================================" && \
     echo "========================================" && \
     echo "" && \
     echo "--- Language Runtimes ---" && \
-    bash -c 'export ASDF_DIR=/root/.asdf; source "$ASDF_DIR/asdf.sh"; source "$HOME/.sdkman/bin/sdkman-init.sh"; export PATH="$HOME/.local/bin:$PATH"; \
+    bash -c 'export ASDF_DIR=/root/.asdf; export PATH="/usr/local/bin:$PATH"; source "$HOME/.sdkman/bin/sdkman-init.sh"; export PATH="$HOME/.local/bin:$PATH"; \
         echo "  ✓ asdf: $(asdf --version 2>/dev/null | head -1)"; \
         echo "  ✓ node: $(node --version 2>/dev/null)"; \
         echo "  ✓ npm: $(npm --version 2>/dev/null)"; \

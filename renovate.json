@@ -1,0 +1,50 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended"
+  ],
+  "description": "Automated dependency updates with auto-merge for safe changes",
+  "labels": ["dependencies", "automated"],
+  "automerge": true,
+  "automergeType": "pr",
+  "platformAutomerge": true,
+  "ignoreTests": false,
+  "dependencyDashboard": true,
+  "rebaseWhen": "behind-base-branch",
+  "packageRules": [
+    {
+      "description": "Auto-merge patch and minor updates after CI passes",
+      "matchUpdateTypes": ["patch", "minor", "pin", "digest"],
+      "automerge": true,
+      "automergeStrategy": "squash"
+    },
+    {
+      "description": "Major updates create PRs for manual review",
+      "matchUpdateTypes": ["major"],
+      "automerge": false,
+      "assignees": [],
+      "labels": ["dependencies", "major-update"]
+    },
+    {
+      "description": "Group Homebrew formula updates",
+      "matchManagers": ["homebrew"],
+      "groupName": "Homebrew dependencies",
+      "automerge": true
+    },
+    {
+      "description": "Group npm packages",
+      "matchManagers": ["npm"],
+      "groupName": "npm dependencies",
+      "automerge": true
+    }
+  ],
+  "schedule": ["before 9am on Monday"],
+  "timezone": "America/New_York",
+  "prConcurrentLimit": 5,
+  "prHourlyLimit": 2,
+  "vulnerabilityAlerts": {
+    "labels": ["security"],
+    "automerge": true,
+    "automergeStrategy": "squash"
+  }
+}
