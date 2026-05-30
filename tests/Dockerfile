@@ -83,24 +83,19 @@ RUN apt-get update -y && apt-get install -y --no-install-recommends \
         htop \
         && rm -rf /var/lib/apt/lists/*
 
-# Install asdf from git (official method)
 # Install asdf (v0.19.0) - pre-compiled Go binary
 RUN curl -fsSL "https://github.com/asdf-vm/asdf/releases/download/v0.19.0/asdf-v0.19.0-linux-amd64.tar.gz" \
         -o /tmp/asdf.tar.gz && \
     tar xzf /tmp/asdf.tar.gz -C /usr/local/bin/ && \
     rm -f /tmp/asdf.tar.gz && \
     chmod +x /usr/local/bin/asdf && \
-    asdf version
-ENV PATH="/root/.asdf/bin:/root/.asdf/shims:${PATH}"
-RUN echo 'export PATH="/root/.asdf/bin:/root/.asdf/shims:$PATH"' >> ~/.bashrc && \
-    /root/.asdf/bin/asdf version
+    /usr/local/bin/asdf version
+ENV PATH="${HOME}/.asdf/shims:${PATH}"
 RUN /usr/local/bin/asdf plugin add nodejs https://github.com/asdf-vm/asdf-nodejs.git && \
     /usr/local/bin/asdf install nodejs 22.14.0 && \
     /usr/local/bin/asdf global nodejs 22.14.0 && \
-    echo "node installed: $(/usr/local/bin/asdf which node 2>/dev/null && node --version)"
-ENV PATH="${HOME}/.asdf/shims:${PATH}"
+    echo "node installed: $(/usr/local/bin/asdf which node 2>/dev/null; node --version 2>/dev/null)"
 RUN /usr/local/bin/asdf plugin add golang https://github.com/asdf-community/asdf-golang.git 2>&1 | head -3
-RUN echo "asdf OK: $(/root/.asdf/bin/asdf version)"
 
 # Install kubectl
 RUN curl -fsSL "https://dl.k8s.io/release/stable.txt" > /tmp/k8s-version && \
@@ -168,7 +163,7 @@ RUN echo "========================================" && \
     echo "" && \
     echo "--- Language Runtimes ---" && \
     bash -c 'export PATH="$HOME/.asdf/shims:/usr/local/bin:$PATH"; source "$HOME/.sdkman/bin/sdkman-init.sh"; export PATH="$HOME/.local/bin:$PATH"; \
-        echo "  ✓ asdf: $(asdf --version 2>/dev/null | head -1)"; \
+        echo "  ✓ asdf: $(/usr/local/bin/asdf --version 2>/dev/null | head -1)"; \
         echo "  ✓ node: $(node --version 2>/dev/null)"; \
         echo "  ✓ npm: $(npm --version 2>/dev/null)"; \
         echo "  ✓ python3: $(python3 --version 2>/dev/null)"; \
