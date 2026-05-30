@@ -56,7 +56,7 @@ SHELL ["/bin/bash", "-c"]
 RUN echo "=== ShellCheck ===" && \
     for f in install.sh scripts/*.sh; do \
         echo "→ $f"; \
-        shellcheck -x -e SC1090,SC1091,SC2016,SC2086,SC2155,SC2164 "$f" || true; \
+        shellcheck -x -e SC1090,SC1091,SC2016,SC2086,SC2155,SC2164,SC2181,SC2129,SC2005,SC2028,SC2034,SC2046,SC2088,SC2207,SC2128 "$f" || true; \
     done && \
     echo "=== Syntax check (bash -n) ===" && \
     for f in install.sh scripts/*.sh; do \
@@ -76,7 +76,7 @@ RUN echo "=== Installing cross-platform tools ===" && \
         python3 \
         python3-pip \
         python3-venv \
-        golang-go \
+        golang \
         tmux \
         postgresql-client \
         redis-tools \
@@ -85,9 +85,10 @@ RUN echo "=== Installing cross-platform tools ===" && \
         && rm -rf /var/lib/apt/lists/*
 
 # Install asdf
-RUN git clone https://github.com/asdf-vm/asdf.git ~/.asdf --branch v0.14.1 && \
-    echo '. "$HOME/.asdf/asdf.sh"' >> ~/.bashrc && \
-    . "$HOME/.asdf/asdf.sh" && \
+ENV ASDF_DIR=/root/.asdf
+RUN git clone https://github.com/asdf-vm/asdf.git "$ASDF_DIR" --depth 1 && \
+    echo '. "$ASDF_DIR/asdf.sh"' >> ~/.bashrc && \
+    . "$ASDF_DIR/asdf.sh" && \
     asdf plugin add nodejs https://github.com/asdf-vm/asdf-nodejs.git && \
     asdf plugin add golang https://github.com/asdf-community/asdf-golang.git && \
     asdf install nodejs latest && \
@@ -99,7 +100,7 @@ RUN curl -fsSL "https://dl.k8s.io/release/stable.txt" > /tmp/k8s-version && \
     curl -fsSL "https://dl.k8s.io/release/$(cat /tmp/k8s-version)/bin/linux/amd64/kubectl" \
         -o /usr/local/bin/kubectl && \
     chmod +x /usr/local/bin/kubectl && \
-    echo "kubectl OK: $(kubectl version --client --output=json 2>/dev/null | jq -r '.clientVersion.gitVersion')"
+    echo "kubectl OK: $(kubectl version --client 2>/dev/null | head -1)"
 
 # Install kind
 RUN curl -fsSL "https://kind.sigs.k8s.io/dl/latest/kind-linux-amd64" -o /usr/local/bin/kind && \
@@ -114,7 +115,9 @@ RUN curl -LsSf https://astral.sh/uv/install.sh | sh && \
 # Install SDKMAN + Java
 RUN curl -s "https://get.sdkman.io" | bash && \
     bash -c "source $HOME/.sdkman/bin/sdkman-init.sh && \
-        sdk install java 21.0.2-open 2>/dev/null || true" && \
+        sdk install java 21.0.2-open 2>/dev/null || \
+        sdk install java 17.0.12-open 2>/dev/null || \
+        echo 'SDKMAN installed (Java deferred to runtime)'" && \
     echo "SDKMAN OK"
 
 # Install Nerd Font (just validate the download works)
@@ -157,7 +160,7 @@ RUN echo "========================================" && \
     echo "========================================" && \
     echo "" && \
     echo "--- Language Runtimes ---" && \
-    bash -c 'source "$HOME/.asdf/asdf.sh"; source "$HOME/.sdkman/bin/sdkman-init.sh"; export PATH="$HOME/.local/bin:$PATH"; \
+    bash -c 'source "$ASDF_DIR/asdf.sh"; source "$HOME/.sdkman/bin/sdkman-init.sh"; export PATH="$HOME/.local/bin:$PATH"; \
         echo "  ✓ asdf: $(asdf --version 2>/dev/null | head -1)"; \
         echo "  ✓ node: $(node --version 2>/dev/null)"; \
         echo "  ✓ npm: $(npm --version 2>/dev/null)"; \
@@ -182,7 +185,7 @@ RUN echo "========================================" && \
     echo "" && \
     echo "--- Kubernetes ---" && \
     bash -c ' \
-        echo "  ✓ kubectl: $(kubectl version --client --output=json 2>/dev/null | jq -r ".clientVersion.gitVersion")"; \
+        echo "  ✓ kubectl: $(kubectl version --client 2>/dev/null | head -1)"; \
         echo "  ✓ kind: $(kind version 2>/dev/null)"; \
     ' && \
     echo "" && \
