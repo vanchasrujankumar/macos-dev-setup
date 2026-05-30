@@ -129,7 +129,8 @@ RUN echo "Nerd Font download test:" && \
 FROM tool-test AS verify
 
 # Helper: check command available
-RUN echo '#!/bin/bash
+RUN cat > /usr/local/bin/test-runner << 'SCRIPT'
+#!/bin/bash
 pass=0; fail=0
 check() {
     if command -v "$1" &>/dev/null; then
@@ -147,7 +148,8 @@ check_sourced() {
         ((fail++))
     fi
 }
-' > /usr/local/bin/test-runner && chmod +x /usr/local/bin/test-runner
+SCRIPT
+RUN chmod +x /usr/local/bin/test-runner
 
 # Run verification
 RUN echo "========================================" && \
