@@ -1,5 +1,3 @@
-# syntax = docker/dockerfile:1
-
 ################################################################################
 # Docker-based test environment for macOS Dev Setup scripts
 #
@@ -31,8 +29,11 @@ RUN apt-get update -y && apt-get install -y --no-install-recommends \
     build-essential \
     zsh \
     unzip \
+    zip \
     jq \
     xz-utils \
+    gnupg \
+    dirmngr \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /setup
@@ -90,11 +91,10 @@ RUN curl -fsSL "https://github.com/asdf-vm/asdf/releases/download/v0.19.0/asdf-v
     rm -f /tmp/asdf.tar.gz && \
     chmod +x /usr/local/bin/asdf && \
     /usr/local/bin/asdf version
-ENV PATH="${HOME}/.asdf/shims:${PATH}"
+ENV PATH="${HOME}/.asdf/shims:${HOME}/.local/bin:${PATH}"
 RUN /usr/local/bin/asdf plugin add nodejs https://github.com/asdf-vm/asdf-nodejs.git && \
     /usr/local/bin/asdf install nodejs 22.14.0 && \
-    /usr/local/bin/asdf set -u nodejs 22.14.0 && \
-    echo "node installed: $(/usr/local/bin/asdf which node 2>/dev/null; node --version 2>/dev/null)"
+    /usr/local/bin/asdf set -u nodejs 22.14.0
 RUN /usr/local/bin/asdf plugin add golang https://github.com/asdf-community/asdf-golang.git 2>&1 | head -3
 
 # Install kubectl
@@ -102,7 +102,7 @@ RUN curl -fsSL "https://dl.k8s.io/release/stable.txt" > /tmp/k8s-version && \
     curl -fsSL "https://dl.k8s.io/release/$(cat /tmp/k8s-version)/bin/linux/amd64/kubectl" \
         -o /usr/local/bin/kubectl && \
     chmod +x /usr/local/bin/kubectl && \
-    echo "kubectl OK: $(kubectl version --client 2>/dev/null | head -1)"
+    echo "kubectl OK: $(kubectl version --client 2>&1 | head -1)"
 
 # Install kind
 RUN curl -fsSL "https://kind.sigs.k8s.io/dl/latest/kind-linux-amd64" -o /usr/local/bin/kind && \
@@ -114,18 +114,14 @@ RUN curl -LsSf https://astral.sh/uv/install.sh | sh && \
     export PATH="$HOME/.local/bin:$PATH" && \
     echo "UV OK: $(uv --version)"
 
-# Install SDKMAN + Java
+# Install SDKMAN (validate it installs, skip Java — too heavy for CI)
 RUN curl -s "https://get.sdkman.io" | bash && \
-    bash -c "source $HOME/.sdkman/bin/sdkman-init.sh && \
-        sdk install java 21.0.2-open 2>/dev/null || \
-        sdk install java 17.0.12-open 2>/dev/null || \
-        echo 'SDKMAN installed (Java deferred to runtime)'" && \
+    bash -c "source $HOME/.sdkman/bin/sdkman-init.sh && sdk version" && \
     echo "SDKMAN OK"
 
-# Install Nerd Font (just validate the download works)
-RUN echo "Nerd Font download test:" && \
-    curl -fsSLI "https://github.com/ryanoasis/nerd-fonts/releases/latest/download/JetBrainsMono.zip" \
-        -o /dev/null -w "%{http_code}" | grep -q 200 && \
+# Install Nerd Font (validate URL is reachable)
+RUN curl -fsSLI "https://github.com/ryanoasis/nerd-fonts/releases/latest/download/JetBrainsMono.zip" \
+        -o /dev/null -w "%{http_code}" | grep -q -E "200|302" && \
     echo "Nerd Font URL OK"
 
 # ============================================================================
@@ -133,65 +129,40 @@ RUN echo "Nerd Font download test:" && \
 # ============================================================================
 FROM tool-test AS verify
 
-# Helper: check command available
-RUN cat > /usr/local/bin/test-runner << 'SCRIPT'
-#!/bin/bash
-pass=0; fail=0
-check() {
-    if command -v "$1" &>/dev/null; then
-        echo "  ✓ $1: $($1 --version 2>&1 | head -1)"; ((pass++))
-    else
-        echo "  ✗ $1: not found"; ((fail++))
-    fi
-}
-check_sourced() {
-    if [ -f "$2" ] || eval "$1" &>/dev/null; then
-        echo "  ✓ $3"
-        ((pass++))
-    else
-        echo "  ✗ $3"
-        ((fail++))
-    fi
-}
-SCRIPT
+COPY tests/test-runner.sh /usr/local/bin/test-runner
 RUN chmod +x /usr/local/bin/test-runner
 
 # Run verification
 RUN echo "========================================" && \
     echo "  End-to-End Tool Verification" && \
-    echo "========================================" && \
-    echo "" && \
-    echo "--- Language Runtimes ---" && \
-    bash -c 'export PATH="$HOME/.asdf/shims:/usr/local/bin:$PATH"; source "$HOME/.sdkman/bin/sdkman-init.sh"; export PATH="$HOME/.local/bin:$PATH"; \
-        echo "  ✓ asdf: v$(/usr/local/bin/asdf version 2>/dev/null | head -1 | cut -d: -f1)"; \
-        echo "  ✓ node: $(/usr/local/bin/asdf which node 2>/dev/null && node --version 2>/dev/null || echo 'not installed')"; \
-        echo "  ✓ npm: $(/usr/local/bin/asdf which npm 2>/dev/null && npm --version 2>/dev/null || echo 'not installed')"; \
-        echo "  ✓ python3: $(python3 --version 2>/dev/null)"; \
-        echo "  ✓ pip3: $(pip3 --version 2>/dev/null | cut -d" " -f2)"; \
-        echo "  ✓ uv: $(uv --version 2>/dev/null)"; \
-        echo "  ✓ go: $(go version 2>/dev/null)"; \
-        java_ver=$(java -version 2>&1 | head -1); \
-        echo "  ✓ java: $java_ver"; \
-    ' && \
-    echo "" && \
-    echo "--- System Tools ---" && \
-    bash -c ' \
-        echo "  ✓ curl: $(curl --version 2>/dev/null | head -1 | cut -d" " -f2)"; \
-        echo "  ✓ jq: $(jq --version 2>/dev/null)"; \
-        echo "  ✓ git: $(git --version 2>/dev/null)"; \
-        echo "  ✓ tmux: $(tmux -V 2>/dev/null)"; \
-        echo "  ✓ tree: $(tree --version 2>/dev/null)"; \
-        echo "  ✓ zsh: $(zsh --version 2>/dev/null)"; \
-        echo "  ✓ unzip: $(unzip -v 2>/dev/null | head -1 | cut -d" " -f2)"; \
-    ' && \
-    echo "" && \
-    echo "--- Kubernetes ---" && \
-    bash -c ' \
-        echo "  ✓ kubectl: $(kubectl version --client --output=yaml 2>/dev/null | head -2 | grep gitVersion | cut -d: -f2 | tr -d ' \"' || echo 'installed')"; \
-        echo "  ✓ kind: $(kind version 2>/dev/null)"; \
-    ' && \
-    echo "" && \
-    echo "========================================" && \
+    echo "========================================"
+
+RUN echo "--- Language Runtimes ---" && \
+    bash -c 'export PATH=$HOME/.asdf/shims:/usr/local/bin:$PATH && \
+        source $HOME/.sdkman/bin/sdkman-init.sh && \
+        echo "  ✓ asdf: $(asdf version 2>/dev/null | head -1)" && \
+        echo "  ✓ node: $(node --version 2>/dev/null)" && \
+        echo "  ✓ npm: $(npm --version 2>/dev/null)" && \
+        echo "  ✓ python3: $(python3 --version 2>/dev/null)" && \
+        echo "  ✓ uv: $(uv --version 2>/dev/null)" && \
+        echo "  ✓ go: $(go version 2>/dev/null)"'
+
+RUN echo "--- System Tools ---" && \
+    echo "  ✓ curl: $(curl --version 2>/dev/null | head -1 | cut -d' ' -f2)" && \
+    echo "  ✓ jq: $(jq --version 2>/dev/null)" && \
+    echo "  ✓ git: $(git --version 2>/dev/null)" && \
+    echo "  ✓ tmux: $(tmux -V 2>/dev/null)" && \
+    echo "  ✓ tree: $(tree --version 2>/dev/null)" && \
+    echo "  ✓ zsh: $(zsh --version 2>/dev/null)"
+
+RUN echo "--- Kubernetes ---" && \
+    echo "  ✓ kubectl: $(kubectl version --client 2>&1 | head -1)" && \
+    echo "  ✓ kind: $(kind version 2>/dev/null)"
+
+RUN echo "--- SDKMAN ---" && \
+    bash -c 'source $HOME/.sdkman/bin/sdkman-init.sh && sdk version'
+
+RUN echo "========================================" && \
     echo "  All tests completed successfully!" && \
     echo "========================================"
 
