@@ -96,7 +96,31 @@ ZSH_THEME="powerlevel10k/powerlevel10k"
 - Configures Docker daemon
 - Enables Docker on system startup
 
-### 7. Additional Development Tools
+### 7. macOS Tweaks (System & Developer Experience)
+
+**Script**: `scripts/07-macos-tweaks.sh`
+
+- **Xcode Command Line Tools** — Required by Homebrew and git
+- **macOS System Defaults** — Sensible developer settings:
+  - Finder: show hidden files, path bar, column view
+  - Dock: auto-hide, no delay, scale effect
+  - Trackpad: tap-to-click
+  - Keyboard: faster repeat rate, disable auto-correct
+  - Screenshots saved to `~/Desktop/Screenshots/`
+- **SSH Key Generation** — Ed25519 key created if none exists; prints public key
+- **Nerd Font** — JetBrains Mono Nerd Font for iTerm2/VSCode (Powerlevel10k icons)
+
+### 8. Optional Developer Stacks
+
+**Script**: `scripts/08-optional-stacks.sh`
+
+- **asdf** — Universal version manager with plugins for Node.js, Python, Golang
+  - Manage multiple language versions side by side
+  - Alternative/companion to SDKMAN for Java
+- **tmux** — Terminal multiplexer for session management
+- **Databases (PostgreSQL 16 + Redis)** — Installed and started as Homebrew services
+- **Kubernetes Tooling** — `kubectl` + `kind` (Kubernetes in Docker) + `k9s` (TUI)
+  - Create local cluster: `kind create cluster`
 - Git (version control)
 - Node.js and npm (JavaScript runtime)
 - Yarn (JavaScript package manager)
@@ -109,15 +133,20 @@ ZSH_THEME="powerlevel10k/powerlevel10k"
 macos-dev-setup/
 ├── README.md                          # This file
 ├── install.sh                         # Main installation script
+├── .github/
+│   └── workflows/
+│       └── ci.yml                     # GitHub Actions CI (ShellCheck + syntax check)
 ├── scripts/
 │   ├── 01-install-homebrew.sh        # Homebrew setup
 │   ├── 02-install-iTerm2.sh          # iTerm2 installation
 │   ├── 03-install-zsh.sh             # Zsh and Oh My Zsh setup
-│   ├── 04-install-languages.sh       # Python, Java, Go installation
+│   ├── 04-install-languages.sh       # Python, Java, Go + SDKMAN + UV
 │   ├── 05-install-docker.sh          # Docker installation
-│   └── 06-install-dev-tools.sh       # Additional dev tools
+│   ├── 06-install-dev-tools.sh       # Additional dev tools
+│   ├── 07-macos-tweaks.sh            # Xcode CLI, defaults, SSH keys, Nerd Fonts
+│   └── 08-optional-stacks.sh         # asdf, databases, k8s, tmux
 ├── config/
-│   ├── .zshrc                         # Zsh configuration template
+│   ├── .zshrc_template                # Zsh configuration template
 │   └── powerlevel10k.zsh              # Powerlevel10k config template
 └── .gitignore                         # Git ignore rules
 ```

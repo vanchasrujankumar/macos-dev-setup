@@ -119,6 +119,24 @@ main() {
         print_error "Script not found: 06-install-dev-tools.sh"
     fi
     
+    print_status "=========================================="
+    print_status "Step 7: macOS Tweaks (Xcode, defaults, SSH, fonts)"
+    print_status "=========================================="
+    if [ -f "$SCRIPT_DIR/scripts/07-macos-tweaks.sh" ]; then
+        bash "$SCRIPT_DIR/scripts/07-macos-tweaks.sh"
+    else
+        print_error "Script not found: 07-macos-tweaks.sh"
+    fi
+    
+    print_status "=========================================="
+    print_status "Step 8: Optional Stacks (asdf, databases, k8s, tmux)"
+    print_status "=========================================="
+    if [ -f "$SCRIPT_DIR/scripts/08-optional-stacks.sh" ]; then
+        bash "$SCRIPT_DIR/scripts/08-optional-stacks.sh"
+    else
+        print_error "Script not found: 08-optional-stacks.sh"
+    fi
+    
     print_success "=========================================="
     print_success "Installation Complete!"
     print_success "=========================================="
@@ -138,6 +156,17 @@ main() {
     echo "   java -version"
     echo "   go version"
     echo "   docker --version"
+    echo ""
+    echo "4. Verify macOS tweaks:"
+    echo "   ssh-add -l                   # SSH agent"
+    echo "   ls ~/Library/Fonts/*Nerd*    # Nerd Fonts"
+    echo ""
+    echo "5. Verify optional stacks:"
+    echo "   asdf current                 # asdf versions"
+    echo "   psql --version               # PostgreSQL"
+    echo "   redis-cli ping               # Redis"
+    echo "   kubectl version --client     # Kubernetes"
+    echo "   tmux -V                      # tmux"
     echo ""
 }
 
